@@ -1,5 +1,5 @@
 // desktop/main.cjs
-// Electron wrapper for Hotspot Hangout.
+// Electron wrapper for AI Agent Eyes.
 //
 // Goal: a non-technical user (a teacher) installs the app once, double-clicks the
 // icon, and the host dashboard opens. No terminal, no Node install, no npm.
@@ -36,7 +36,7 @@ function startServer() {
   serverProc.on('exit', (code) => {
     serverProc = null;
     if (code && !app.isQuitting) {
-      dialog.showErrorBox('Hotspot Hangout', `The server stopped unexpectedly (exit code ${code}).`);
+      dialog.showErrorBox('AI Agent Eyes', `The server stopped unexpectedly (exit code ${code}).`);
     }
   });
 }
@@ -49,7 +49,7 @@ function waitForServer(cb, tries = 0) {
   });
   req.on('error', () => {
     if (tries > 60) {
-      dialog.showErrorBox('Hotspot Hangout', 'The server did not start in time. Please reopen the app.');
+      dialog.showErrorBox('AI Agent Eyes', 'The server did not start in time. Please reopen the app.');
       app.quit();
       return;
     }
@@ -63,7 +63,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1280,
     height: 820,
-    title: 'Hotspot Hangout',
+    title: 'AI Agent Eyes',
     backgroundColor: '#0d1117',
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });

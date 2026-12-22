@@ -1,5 +1,5 @@
 {
-  "name": "hotspot-hangout",
+  "name": "ai-agent-eyes",
   "version": "0.1.0",
   "description": "Offline LAN screen broadcaster built to demonstrate core networking concepts: TCP vs UDP, subnets, broadcast discovery, NAT, RTT and backpressure.",
   "type": "module",
@@ -29,7 +29,7 @@
   },
   "build": {
     "appId": "com.williammahunda.hotspothangout",
-    "productName": "Hotspot Hangout",
+    "productName": "AI Agent Eyes",
     "asar": false,
     "files": [
       "desktop/",

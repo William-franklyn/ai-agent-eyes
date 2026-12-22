@@ -13,7 +13,7 @@ import { startTunnel, INSTALL_HELP } from './tunnel.js';
 import crypto from 'node:crypto';
 
 function parseArgs(argv) {
-  const args = { port: 8080, ip: '', pin: '', title: 'Hotspot Hangout Live', udp: true, maxRtc: 6, httpsPort: 8443, online: false };
+  const args = { port: 8080, ip: '', pin: '', title: 'AI Agent Eyes Live', udp: true, maxRtc: 6, httpsPort: 8443, online: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--port') args.port = Number(argv[++i]);
@@ -112,7 +112,7 @@ if (args.udp) {
 server.listen(state.port, '0.0.0.0', async () => {
   const viewerUrl = `http://${state.iface.ip}:${state.port}`;
   const i = state.iface;
-  console.log('\n  Hotspot Hangout is running\n');
+  console.log('\n  AI Agent Eyes is running\n');
   console.log(`  Host dashboard : http://localhost:${state.port}/host   (open on THIS machine)`);
   console.log(`  Viewer URL     : ${viewerUrl}`);
   console.log(`  Interface      : ${i.name}  ${i.ip}/${i.prefix}  (${i.hint || 'manual'})`);

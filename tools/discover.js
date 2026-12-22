@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// discover.js: find a Hotspot Hangout host on the LAN without knowing its IP.
+// discover.js: find a AI Agent Eyes host on the LAN without knowing its IP.
 // Two techniques, both UDP:
 //   passive: listen for the host's periodic broadcast beacons
 //   active : broadcast a "HANGOUT?" query and wait for unicast replies

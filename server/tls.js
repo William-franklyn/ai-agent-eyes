@@ -26,7 +26,7 @@ export function getCertificate() {
     if (ips.every((ip) => saved.ips.includes(ip))) return saved;
   } catch {}
 
-  const pems = selfsigned.generate([{ name: 'commonName', value: 'Hotspot Hangout' }], {
+  const pems = selfsigned.generate([{ name: 'commonName', value: 'AI Agent Eyes' }], {
     days: 3650,
     keySize: 2048,
     algorithm: 'sha256',

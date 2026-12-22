@@ -1,8 +1,8 @@
-# Hotspot Hangout
+# AI Agent Eyes
 
 **Share your laptop screen with every phone and laptop in the room, using only Wi-Fi. No internet, no apps, no projector.**
 
-The presenter runs Hotspot Hangout on their laptop. Everyone else joins the same Wi-Fi or hotspot, scans a QR code, and watches the screen live in their browser. A built-in **Network Inspector** shows what the network is doing while it happens: delay, speed, lost data, and how each device is connected.
+The presenter runs AI Agent Eyes on their laptop. Everyone else joins the same Wi-Fi or hotspot, scans a QR code, and watches the screen live in their browser. A built-in **Network Inspector** shows what the network is doing while it happens: delay, speed, lost data, and how each device is connected.
 
 It isn't one-way. Viewers can **type questions**, **raise a hand** and, if the presenter allows it, **talk** with their phone's mic. The presenter decides at the start who may talk: nobody, only people they approve, or everyone.
 
@@ -49,7 +49,7 @@ It was built as a computer networking class project, so every networking piece (
 
 Classrooms and workshops often have one of these problems:
 
-| Problem | How Hotspot Hangout handles it |
+| Problem | How AI Agent Eyes handles it |
 | :--- | :--- |
 | The projector is broken, missing, or there is no power for it | Laptops and phones run on battery. Everyone watches on their own screen. |
 | There is no internet, or mobile data is expensive | All traffic stays on the local network. Nothing goes to the cloud. |
@@ -63,8 +63,8 @@ Classrooms and workshops often have one of these problems:
 You need **Node.js 18 or newer**, and internet **once** to download the project.
 
 ```bash
-git clone https://github.com/William-franklyn/hotspot-hangout.git
-cd hotspot-hangout
+git clone https://github.com/William-franklyn/ai-agent-eyes.git
+cd ai-agent-eyes
 npm install        # needs internet, only this one time
 npm start          # from here on, works offline
 ```
@@ -96,7 +96,7 @@ npm start -- --online               # ALSO share a free public link so people an
 
 ### Online mode (free): let people join from anywhere
 
-By default everything stays on your local Wi-Fi. With `--online`, Hotspot Hangout also gets a **public `https://` link** so people on the internet can watch, ask and talk, while people in the room keep using the local link.
+By default everything stays on your local Wi-Fi. With `--online`, AI Agent Eyes also gets a **public `https://` link** so people on the internet can watch, ask and talk, while people in the room keep using the local link.
 
 1. Install Cloudflare's free `cloudflared` program once (no account needed):
    - Windows: `winget install --id Cloudflare.cloudflared`
@@ -134,7 +134,7 @@ npm run desktop      # try it right now, no packaging
 npm run dist         # build the installer into dist/
 ```
 
-`npm run dist` produces an installer in `dist/` (e.g. `Hotspot Hangout Setup 0.1.0.exe`). The teacher runs that once, then launches the app from the Start menu or desktop.
+`npm run dist` produces an installer in `dist/` (e.g. `AI Agent Eyes Setup 0.1.0.exe`). The teacher runs that once, then launches the app from the Start menu or desktop.
 
 Notes:
 - Windows shows an **"unknown publisher"** warning because the app isn't code-signed. Signing costs money and can be added later; for now, click **More info → Run anyway**.
@@ -346,7 +346,7 @@ sequenceDiagram
     end
     D-)N: UDP broadcast "HANGOUT?"
     S--)D: UDP unicast reply with the URL
-    Note over D: Prints: Found "Hotspot Hangout Live" at http://...
+    Note over D: Prints: Found "AI Agent Eyes Live" at http://...
 ```
 
 - **Broadcast address:** sending to the last address of the subnet (for example `192.168.43.255`) delivers the packet to **every** device on that subnet. The server calculates this address itself (see the next section).
@@ -579,8 +579,8 @@ flowchart TD
 **Windows:** when you join a new hotspot, Windows often labels it a **Public** network and blocks incoming connections. Set it to **Private** (Settings → Network & internet → Wi-Fi → your network → Network profile type → Private), or add rules in PowerShell as administrator:
 
 ```powershell
-New-NetFirewallRule -DisplayName "Hotspot Hangout TCP" -Direction Inbound -Protocol TCP -LocalPort 8080,8443 -Action Allow
-New-NetFirewallRule -DisplayName "Hotspot Hangout UDP" -Direction Inbound -Protocol UDP -LocalPort 41234-41235 -Action Allow
+New-NetFirewallRule -DisplayName "AI Agent Eyes TCP" -Direction Inbound -Protocol TCP -LocalPort 8080,8443 -Action Allow
+New-NetFirewallRule -DisplayName "AI Agent Eyes UDP" -Direction Inbound -Protocol UDP -LocalPort 41234-41235 -Action Allow
 ```
 
 **Linux (ufw):**
@@ -665,7 +665,7 @@ Close code `4000` = removed by host. Close code `4001` = another host tab took o
 ## 16. Project structure
 
 ```text
-hotspot-hangout/
+ai-agent-eyes/
 ├── server/
 │   ├── index.js          start-up: flags, picks interface, prints URLs + terminal QR
 │   ├── http-server.js    raw node:http server, routes, request log

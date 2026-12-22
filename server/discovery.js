@@ -1,5 +1,5 @@
 // discovery.js
-// UDP side of Hotspot Hangout (connectionless, no handshake, no delivery guarantee).
+// UDP side of AI Agent Eyes (connectionless, no handshake, no delivery guarantee).
 //  1. Beacon: every 2 s we broadcast a small JSON datagram to the subnet's
 //     broadcast address (e.g. 192.168.1.255). Every device on the LAN gets it,
 //     which is how `npm run discover` finds the host without typing an IP.
