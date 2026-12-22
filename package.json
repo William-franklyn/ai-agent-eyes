@@ -1,0 +1,49 @@
+{
+  "name": "hotspot-hangout",
+  "version": "0.1.0",
+  "description": "Offline LAN screen broadcaster built to demonstrate core networking concepts: TCP vs UDP, subnets, broadcast discovery, NAT, RTT and backpressure.",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "discover": "node tools/discover.js",
+    "probe": "node tools/probe.js",
+    "test": "node tools/selftest.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
+  },
+  "author": "William Mahunda and Mike Maeda",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "selfsigned": "^2.4.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.williammahunda.hotspothangout",
+    "productName": "Hotspot Hangout",
+    "asar": false,
+    "files": [
+      "desktop/",
+      "server/",
+      "public/",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
