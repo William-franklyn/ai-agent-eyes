@@ -33,13 +33,15 @@ Works online with a public link, and offline on local WiFi in a room, campus, or
 
 The host controls sharing. The agent is a viewer. It does not control your computer.
 
-## Sharp text mode
+## Challenge: small text was blurred
 
-Small text needs sharp video, not smooth video.
+Challenge: the agent could join and zoom, but small names on the right side of a LinkedIn page were blurred. Zoom to 400% made the blur bigger, not clear. The agent read some names wrong.
 
-AI Agent Eyes now defaults to Agent reading text mode at 6 Mbps. This keeps small names, code, and form text clear when the agent zooms in.
+Why: the host default was smooth video mode at 1.5 Mbps. Smooth video is good for movies. It is bad for small text.
 
-Before, smooth video mode at 1.5 Mbps made small text blurry. Zoom made the blur bigger, not clear.
+Solution: AI Agent Eyes now defaults to Agent reading text mode at 6 Mbps. This keeps small names, code, and form text sharp when the agent zooms in.
+
+After this change, the agent zoomed to 400% and read the small sidebar names clearly.
 
 If text is still blurry, check host settings: Content should be Agent reading text, Bitrate 6 Mbps.
 
