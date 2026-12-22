@@ -595,3 +595,21 @@ $('fsBtn').onclick = (e) => {
 };
 
 loadInfo();
+
+
+// AI Agent Eyes: save a clear still frame so an AI viewer can read small text.
+$('shotBtn')?.addEventListener('click', () => {
+  const video = $('video');
+  const img = $('frame');
+  const source = usesVideoEl() ? video : img;
+  const w = source.videoWidth || source.naturalWidth || 0;
+  const h = source.videoHeight || source.naturalHeight || 0;
+  if (!w || !h) return alert('No live screen yet. Wait for the host to share.');
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'ai-agent-eyes-screenshot.png';
+  a.click();
+});
