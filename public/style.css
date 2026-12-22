@@ -69,3 +69,6 @@ button.on { background: #238636; border-color: #2ea043; }
   width: 100%; min-height: 70px; font: inherit; color: var(--text); background: #0d1117;
   border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical;
 }
+
+.stage { overflow: hidden; }
+.stage video, .stage img { transform-origin: center center; }

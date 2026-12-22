@@ -613,3 +613,39 @@ $('shotBtn')?.addEventListener('click', () => {
   a.download = 'ai-agent-eyes-screenshot.png';
   a.click();
 });
+
+// AI Agent Eyes zoom: zoom in to read small text, drag to move around.
+let zoom = 1, panX = 0, panY = 0, dragging = null;
+function applyZoom() {
+  const t = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  $('video').style.transform = t;
+  $('frame').style.transform = t;
+  $('zoomResetBtn').textContent = Math.round(zoom * 100) + '%';
+  $('stage').style.cursor = zoom > 1 ? 'grab' : '';
+}
+function setZoom(next) {
+  zoom = Math.min(4, Math.max(1, next));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyZoom();
+}
+$('zoomInBtn')?.addEventListener('click', (e) => { e.stopPropagation(); setZoom(zoom * 1.5); });
+$('zoomOutBtn')?.addEventListener('click', (e) => { e.stopPropagation(); setZoom(zoom / 1.5); });
+$('zoomResetBtn')?.addEventListener('click', (e) => { e.stopPropagation(); setZoom(1); });
+$('stage')?.addEventListener('wheel', (e) => {
+  if (e.target.closest('button, textarea, .askbox, .netpanel')) return;
+  e.preventDefault();
+  setZoom(zoom * (e.deltaY < 0 ? 1.15 : 0.87));
+}, { passive: false });
+$('stage')?.addEventListener('pointerdown', (e) => {
+  if (zoom <= 1 || e.target.closest('button, textarea, .askbox, .netpanel')) return;
+  dragging = { x: e.clientX - panX, y: e.clientY - panY };
+  $('stage').style.cursor = 'grabbing';
+});
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  panX = e.clientX - dragging.x;
+  panY = e.clientY - dragging.y;
+  applyZoom();
+});
+window.addEventListener('pointerup', () => { dragging = null; applyZoom(); });
+applyZoom();
