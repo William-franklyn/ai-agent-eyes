@@ -1,5 +1,28 @@
 # AI Agent Eyes
 
+Let an AI agent see your screen with a link and PIN.
+
+You share. The agent joins as a viewer. It can watch live, ask, raise a hand, and take a clear screenshot to read small text.
+
+## For people
+
+1. Start the host.
+2. Share your screen, and your face if you want.
+3. Send the link and PIN to your agent.
+4. Stop sharing any time. You stay in control.
+
+## For builders
+
+Build on top of AI Agent Eyes to make agents that can see a real screen, not guess from page structure.
+
+Use it for live help, coding, forms, support, and teaching.
+
+Works online with a public link, and offline on local WiFi in a room, campus, or company.
+
+---
+
+# AI Agent Eyes
+
 **Share your laptop screen with every phone and laptop in the room, using only Wi-Fi. No internet, no apps, no projector.**
 
 The presenter runs AI Agent Eyes on their laptop. Everyone else joins the same Wi-Fi or hotspot, scans a QR code, and watches the screen live in their browser. A built-in **Network Inspector** shows what the network is doing while it happens: delay, speed, lost data, and how each device is connected.
