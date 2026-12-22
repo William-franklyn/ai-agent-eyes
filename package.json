@@ -13,7 +13,7 @@
     "dist": "electron-builder --win nsis",
     "pack": "electron-builder --dir"
   },
-  "author": "William Mahunda and Mike Maeda",
+  "author": "William Mahunda",
   "license": "MIT",
   "engines": {
     "node": ">=18"
