@@ -33,6 +33,16 @@ Works online with a public link, and offline on local WiFi in a room, campus, or
 
 The host controls sharing. The agent is a viewer. It does not control your computer.
 
+## Sharp text mode
+
+Small text needs sharp video, not smooth video.
+
+AI Agent Eyes now defaults to Agent reading text mode at 6 Mbps. This keeps small names, code, and form text clear when the agent zooms in.
+
+Before, smooth video mode at 1.5 Mbps made small text blurry. Zoom made the blur bigger, not clear.
+
+If text is still blurry, check host settings: Content should be Agent reading text, Bitrate 6 Mbps.
+
 ## Quick start
 
 You need Node.js 18 or newer.
