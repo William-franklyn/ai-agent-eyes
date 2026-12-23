@@ -39,6 +39,7 @@ function connect() {
     if (msg.type === 'signal') onSignal(msg);
     if (msg.type === 'question') addQuestion(msg);
     if (msg.type === 'talk_mode') $('talkMode').value = msg.mode;
+    if (msg.type === 'camera_mode') $('cameraMode').value = msg.mode;
   };
   ws.onclose = () => setTimeout(connect, 1000); // auto-reconnect
 }
@@ -273,10 +274,18 @@ async function createPeer(id, ip) {
   // The audio channel must be two-way so a viewer can later talk back on it.
   // If we send no sound ourselves, open an audio channel anyway, just to listen.
   if (!recordStream.getAudioTracks().length) pc.addTransceiver('audio', { direction: 'sendrecv' });
+  pc.addTransceiver('video', { direction: 'sendrecv' });
 
   // A viewer's mic arrives here. It plays only while the server says that
   // viewer may talk; otherwise the element stays muted.
   pc.ontrack = (e) => {
+    if (e.track.kind === 'video') {
+      let tile=document.querySelector(`[data-host-tile="${id}"]`);
+      if(!tile){tile=document.createElement('div');tile.className='tile';tile.dataset.hostTile=id;tile.innerHTML='<video autoplay playsinline></video><span></span>';$('gallery').append(tile);}
+      tile.querySelector('video').srcObject=e.streams[0]||new MediaStream([e.track]);
+      tile.querySelector('span').textContent=viewerRows.get(id)?.name||'Viewer';
+      return;
+    }
     if (e.track.kind !== 'audio') return;
     const el = new Audio();
     el.autoplay = true;
@@ -350,7 +359,7 @@ function closePeer(id) {
     peer.audio.srcObject = null;
     peer.audio = null;
   }
-  peer.pc.close();
+  document.querySelector(`[data-host-tile="${id}"]`)?.remove(); peer.pc.close();
   peers.delete(id);
 }
 
@@ -564,7 +573,7 @@ function renderViewers(list) {
         <td class="mono ${v.mode !== 'rtc' && v.bufferedKB > 500 ? 'bad' : ''}">${backlog}</td>
         <td class="mono">${dropped}${v.pingsLost ? ` / ${v.pingsLost} pings` : ''}</td>
         <td>${path}</td>
-        <td>${talkCell(v)}</td>
+        <td>${talkCell(v)}<br>${cameraCell(v)}</td>
         <td><button data-kick="${v.id}">Remove</button></td>
       </tr>`;
     })
@@ -589,7 +598,9 @@ function talkCell(v) {
   return `${v.hand ? '<span class="warn">hand up</span> ' : ''}<button data-allow="${v.id}">Let talk</button>`;
 }
 
+function cameraCell(v){ if(v.cameraOn)return '<span class="good">📷 on air</span>'; if(v.canCamera)return '<span class="muted">📷 allowed</span>'; if(v.cameraHand)return `<span class="warn">📷 wants camera</span> <button data-allow-camera="${v.id}">Allow</button>`; return '<span class="muted">📷 off</span>'; }
 function onTalkClick(e) {
+  const allowCam=e.target.dataset?.allowCamera; if(allowCam&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'allow_camera',id:allowCam,allow:true}));
   const allow = e.target.dataset?.allow;
   const deny = e.target.dataset?.deny;
   if ((allow || deny) && ws?.readyState === WebSocket.OPEN) {
@@ -615,6 +626,7 @@ function addQuestion(q) {
   $('noQuestions').style.display = 'none';
 }
 
+$('cameraMode').onchange=()=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'camera_mode',mode:$('cameraMode').value}));};
 $('talkMode').onchange = () => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'talk_mode', mode: $('talkMode').value }));
 };

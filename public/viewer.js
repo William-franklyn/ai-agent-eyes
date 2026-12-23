@@ -34,6 +34,7 @@ let ws = null;
 let info = null;
 let net = { rtt: null, jitter: null, bytes: 0, kbps: 0, myIp: '?', myPort: '?' };
 let whoami = null;
+let myId=null, roster=[], cameraAllowed=false, cameraHand=false, cameraMode='off', localCamera=null; const peerCams=new Map();
 
 // ---------------- join screen ----------------
 async function loadInfo() {
@@ -85,7 +86,7 @@ function connect() {
     }
     const msg = JSON.parse(e.data);
     if (msg.type === 'hello') {
-      net.myIp = msg.ip;
+      myId=msg.id; net.myIp = msg.ip;
       net.myPort = msg.port;
     } else if (msg.type === 'ping') {
       ws.send(JSON.stringify({ type: 'pong', seq: msg.seq })); // echo back so the server can time the round trip
@@ -102,6 +103,9 @@ function connect() {
       updateSoundButton();
     } else if (msg.type === 'signal') {
       onSignal(msg.data);
+    } else if (msg.type === 'camera') { onCameraPermission(msg);
+    } else if (msg.type === 'roster') { roster=msg.viewers||[]; syncPeerCameras();
+    } else if (msg.type === 'peer_signal') { onPeerSignal(msg);
     } else if (msg.type === 'talk') {
       onTalkPermission(msg);
     } else if (msg.type === 'question_ack') {
@@ -171,7 +175,7 @@ function applyMute(muted) {
 function updateSoundButton() {
   const btn = $('soundBtn');
   btn.style.display = thisModeHasAudio() ? '' : 'none';
-  btn.textContent = isMuted() ? 'Sound: off' : 'Sound: on';
+  btn.innerHTML = isMuted() ? '🔇<small>Sound</small>' : '🔊<small>Sound</small>';
 }
 
 $('soundBtn').onclick = (e) => {
@@ -252,7 +256,7 @@ async function onSignal(data) {
       // if the host lets us talk, we just plug the mic in (replaceTrack) and
       // no new offer/answer round is needed.
       for (const t of pc.getTransceivers()) {
-        if (t.receiver.track?.kind === 'audio') t.direction = 'sendrecv';
+        if (['audio','video'].includes(t.receiver.track?.kind)) t.direction = 'sendrecv';
       }
       await pc.setLocalDescription(await pc.createAnswer());
       ws.send(JSON.stringify({ type: 'signal', data: { sdp: pc.localDescription.toJSON() } }));
@@ -375,14 +379,14 @@ function onTalkPermission(msg) {
   $('talkBtn').style.display = canTalk ? '' : 'none';
   // No hand to raise if everyone may already talk.
   $('handBtn').style.display = canTalk ? 'none' : '';
-  $('handBtn').textContent = handUp ? 'Lower hand' : 'Raise hand';
+  $('handBtn').innerHTML = handUp ? '✋<small>Lower</small>' : '✋<small>Hand</small>';
   $('handBtn').classList.toggle('on', handUp);
   if (canTalk && msg.mode === 'hand') setHud('The presenter lets you talk. Tap "Talk".');
   updateTalkButton();
 }
 
 function updateTalkButton() {
-  $('talkBtn').textContent = micTrack ? 'Mic: on' : 'Talk';
+  $('talkBtn').innerHTML = micTrack ? '🎙<small>Mic on</small>' : '🎙<small>Talk</small>';
   $('talkBtn').classList.toggle('on', Boolean(micTrack));
 }
 
@@ -546,6 +550,41 @@ function showFrame(buf) {
   setHud('Live');
 }
 
+
+// Viewer cameras: peer-to-peer mesh, only when host admin allows it.
+function tile(id,name,self=false){ let el=document.querySelector(`[data-tile="${id}"]`); if(!el){el=document.createElement('div');el.className='tile'+(self?' self':'');el.dataset.tile=id;el.innerHTML=`<video autoplay playsinline ${self?'muted':''}></video><span></span>`;$('gallery').append(el);} el.querySelector('span').textContent=name+(self?' (you)':''); return el.querySelector('video'); }
+function removeTile(id){document.querySelector(`[data-tile="${id}"]`)?.remove();}
+function updateCameraBtn(){const b=$('cameraBtn');b.classList.toggle('on',Boolean(localCamera));b.innerHTML=localCamera?'📷<small>On air</small>':cameraHand?'📷<small>Asked</small>':'📷<small>Camera</small>';}
+function onCameraPermission(msg){cameraAllowed=msg.allowed;cameraMode=msg.mode;cameraHand=Boolean(msg.hand);if(!cameraAllowed&&localCamera)stopCamera();updateCameraBtn();}
+async function toggleCamera(){
+ if(localCamera)return stopCamera();
+ if(!cameraAllowed){ if(cameraMode==='hand'){cameraHand=!cameraHand;ws?.send(JSON.stringify({type:'camera_hand',up:cameraHand}));updateCameraBtn();setHud(cameraHand?'Camera request sent to host':'Camera request cancelled');} else alert('The host has not allowed viewer cameras yet.'); return; }
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return alert('Camera needs the secure HTTPS link.');
+ try{localCamera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:24}},audio:{echoCancellation:true,noiseSuppression:true}});}catch(e){return alert('Camera blocked: '+e.message);}
+ tile(myId,$('nameIn').value||'You',true).srcObject=localCamera;
+ const vs=pc?.getTransceivers().find(t=>t.receiver.track?.kind==='video')?.sender; vs?.replaceTrack(localCamera.getVideoTracks()[0]).catch(()=>{});
+ ws?.send(JSON.stringify({type:'camera_on',on:true}));updateCameraBtn();syncPeerCameras(true);
+}
+function stopCamera(){pc?.getTransceivers().find(t=>t.receiver.track?.kind==='video')?.sender.replaceTrack(null).catch(()=>{});localCamera?.getTracks().forEach(t=>t.stop());localCamera=null;removeTile(myId);ws?.send(JSON.stringify({type:'camera_on',on:false}));for(const id of [...peerCams.keys()])closePeerCam(id);updateCameraBtn();}
+function closePeerCam(id){peerCams.get(id)?.close();peerCams.delete(id);removeTile(id);}
+function makePeerCam(id,name){let pc=peerCams.get(id);if(pc)return pc;pc=new RTCPeerConnection(RTC_CONFIG);peerCams.set(id,pc);
+ pc.onicecandidate=e=>ws?.send(JSON.stringify({type:'peer_signal',to:id,data:{candidate:e.candidate?.toJSON()||null}}));
+ pc.ontrack=e=>{tile(id,name).srcObject=e.streams[0]||new MediaStream([e.track]);};
+ if(localCamera)for(const t of localCamera.getTracks())pc.addTrack(t,localCamera);
+ return pc;}
+async function offerPeerCam(person){const pc=makePeerCam(person.id,person.name);if(pc.signalingState!=='stable')return;await pc.setLocalDescription(await pc.createOffer());ws?.send(JSON.stringify({type:'peer_signal',to:person.id,data:{sdp:pc.localDescription.toJSON()}}));}
+function syncPeerCameras(force=false){
+ const onAir=roster.filter(v=>v.cameraOn&&v.id!==myId);
+ for(const id of [...peerCams.keys()])if(!localCamera&&!onAir.some(v=>v.id===id))closePeerCam(id);
+ if(localCamera)for(const person of roster.filter(v=>v.id!==myId))offerPeerCam(person).catch(()=>{});
+}
+async function onPeerSignal(msg){try{
+ if(msg.data?.sdp?.type==='offer'){closePeerCam(msg.from);const pc=makePeerCam(msg.from,msg.name);await pc.setRemoteDescription(msg.data.sdp);await pc.setLocalDescription(await pc.createAnswer());ws?.send(JSON.stringify({type:'peer_signal',to:msg.from,data:{sdp:pc.localDescription.toJSON()}}));}
+ else if(msg.data?.sdp?.type==='answer'){await peerCams.get(msg.from)?.setRemoteDescription(msg.data.sdp);}
+ else if(msg.data?.candidate){await peerCams.get(msg.from)?.addIceCandidate(msg.data.candidate);}
+}catch(e){console.warn('peer camera',e);}}
+$('cameraBtn').onclick=e=>{e.stopPropagation();toggleCamera();};
+
 // ---------------- network panel ----------------
 async function loadWhoami() {
   try {
@@ -620,7 +659,7 @@ function applyZoom() {
   const t = `translate(${panX}px, ${panY}px) scale(${zoom})`;
   $('video').style.transform = t;
   $('frame').style.transform = t;
-  $('zoomResetBtn').textContent = Math.round(zoom * 100) + '%';
+  $('zoomResetBtn').innerHTML = Math.round(zoom * 100) + '%<small>Reset</small>';
   $('stage').style.cursor = zoom > 1 ? 'grab' : '';
 }
 function setZoom(next) {

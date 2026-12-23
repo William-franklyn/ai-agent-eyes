@@ -1,55 +1,40 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Agent Eyes Viewer</title>
-  <link rel="stylesheet" href="/style.css" />
-  <link rel="icon" href="data:," />
-</head>
-<body>
-  <section id="join" class="viewer-join panel">
-    <h1 id="title">AI Agent Eyes</h1>
-    <p id="status" class="muted">Checking server...</p>
-    <label>Your name<input id="nameIn" maxlength="24" placeholder="e.g. Amina" /></label>
-    <label id="pinWrap" style="display: none">PIN<input id="pinIn" inputmode="numeric" maxlength="8" /></label>
-    <button id="joinBtn" class="primary" style="width: 100%">Join stream</button>
-    <p class="muted" style="font-size: 12px">Mode: <span id="modeLabel"></span></p>
-  </section>
-
-  <section id="stage" class="stage">
-    <video id="video" muted playsinline autoplay></video>
-    <img id="frame" alt="" style="display: none" />
-    <div class="hud">
-      <span id="hudStatus" class="status">Connecting...</span>
-      <span class="row">
-        <button id="askBtn">Ask</button>
-        <button id="handBtn">Raise hand</button>
-        <button id="talkBtn" style="display: none">Talk</button>
-        <button id="soundBtn" style="display: none">Sound: on</button>
-        <button id="netBtn">Network</button>
-        <button id="zoomOutBtn" title="Zoom out">Zoom -</button>
-        <button id="zoomResetBtn" title="Reset zoom">100%</button>
-        <button id="zoomInBtn" title="Zoom in">Zoom +</button>
-        <button id="shotBtn">Screenshot</button>
-        <button id="fsBtn">Fullscreen</button>
-      </span>
-    </div>
-    <div id="askbox" class="askbox">
-      <textarea id="askIn" maxlength="300" placeholder="Type your question for the presenter"></textarea>
-      <div class="row" style="justify-content: space-between; margin-top: 6px">
-        <span id="askStatus" class="muted" style="font-size: 13px"></span>
-        <span class="row">
-          <button id="askCancel">Close</button>
-          <button id="askSend" class="primary">Send</button>
-        </span>
-      </div>
-    </div>
-    <div id="netpanel" class="netpanel">
-      <h2>Your connection</h2>
-      <dl class="kv" id="netInfo"></dl>
-    </div>
-  </section>
-  <script type="module" src="/viewer.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Agent Eyes</title><link rel="stylesheet" href="/style.css"/><link rel="icon" href="data:,"/></head>
+<body class="viewer-body">
+<section id="join" class="join-shell">
+ <div class="join-card">
+  <div class="brand"><span class="brand-eye">◉</span><span>AI Agent Eyes</span></div>
+  <h1 id="title">Join the stream</h1>
+  <p id="status" class="muted">Checking server...</p>
+  <label>Your name<input id="nameIn" maxlength="24" placeholder="Your name"/></label>
+  <label id="pinWrap" style="display:none">PIN<input id="pinIn" inputmode="numeric" maxlength="8" placeholder="Enter PIN"/></label>
+  <button id="joinBtn" class="primary join-btn">Join stream</button>
+  <p class="join-note">Watch live, ask questions, and turn on your camera when the host allows it.</p>
+  <p class="muted mode-note">Mode: <span id="modeLabel"></span></p>
+ </div>
+</section>
+<section id="stage" class="stage">
+ <video id="video" muted playsinline autoplay></video>
+ <img id="frame" alt="" style="display:none"/>
+ <div class="topbar"><span class="brand small"><span class="brand-eye">◉</span> AI Agent Eyes</span><span id="hudStatus" class="status"><span class="live-dot"></span>Connecting...</span></div>
+ <div id="gallery" class="gallery" aria-label="People on camera"></div>
+ <div class="hud"><span class="dock">
+  <button id="cameraBtn" title="Stream your camera to everyone">📷<small>Camera</small></button>
+  <button id="talkBtn" style="display:none">🎙<small>Talk</small></button>
+  <button id="handBtn">✋<small>Hand</small></button>
+  <button id="askBtn">💬<small>Ask</small></button>
+  <button id="soundBtn" style="display:none">🔊<small>Sound</small></button>
+  <span class="dock-sep"></span>
+  <button id="zoomOutBtn">−<small>Zoom</small></button>
+  <button id="zoomResetBtn">100%<small>Reset</small></button>
+  <button id="zoomInBtn">+<small>Zoom</small></button>
+  <button id="shotBtn">▣<small>Shot</small></button>
+  <button id="netBtn">◌<small>Network</small></button>
+  <button id="fsBtn">⛶<small>Full</small></button>
+ </span></div>
+ <div id="askbox" class="askbox"><textarea id="askIn" maxlength="300" placeholder="Type your question for the presenter"></textarea>
+  <div class="row" style="justify-content:space-between;margin-top:6px"><span id="askStatus" class="muted"></span><span class="row"><button id="askCancel">Close</button><button id="askSend" class="primary">Send</button></span></div></div>
+ <div id="netpanel" class="netpanel"><h2>Your connection</h2><dl class="kv" id="netInfo"></dl></div>
+</section>
+<script type="module" src="/viewer.js"></script></body></html>

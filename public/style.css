@@ -75,3 +75,25 @@ button.on { background: #238636; border-color: #2ea043; }
 
 .preview.camera{transform:scaleX(-1)}
 #cameraBtn.active{background:#0a7d42;color:#fff}
+
+/* Product viewer */
+.viewer-body{background:radial-gradient(900px 600px at 20% 0%,#123524,transparent),radial-gradient(800px 500px at 90% 100%,#102a4a,transparent),#070b10;min-height:100vh}
+.join-shell{min-height:100vh;display:grid;place-items:center;padding:24px}
+.join-card{width:min(430px,100%);background:rgba(18,24,32,.88);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:32px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:750;letter-spacing:.02em}.brand-eye{color:#35d07f;font-size:28px;line-height:1}
+.join-card h1{font-size:32px;margin:24px 0 8px}.join-card label{display:block;font-size:13px;color:var(--muted);margin-top:18px}
+.join-card input{width:100%;margin-top:7px;padding:13px 14px;border-radius:12px;background:#0b1118;font-size:16px}
+.join-btn{width:100%;padding:14px;border-radius:13px;font-weight:700;margin-top:22px;background:#18a957}
+.join-note{color:#aeb9c4;line-height:1.5}.mode-note{font-size:12px}
+.stage{background:radial-gradient(1000px 700px at 50% 0%,#12202e,#000 65%)}
+.topbar{position:fixed;top:0;left:0;right:0;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(rgba(0,0,0,.72),transparent);z-index:5;pointer-events:none}
+.brand.small{font-size:15px}.status{background:rgba(10,15,20,.72);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(12px);padding:8px 12px;border-radius:999px;font-size:13px}
+.hud{justify-content:center;bottom:16px;z-index:6}.dock{display:flex;gap:4px;align-items:center;background:rgba(13,19,26,.86);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:7px;box-shadow:0 16px 50px rgba(0,0,0,.5);max-width:calc(100vw - 16px);overflow-x:auto}
+.dock button{min-width:58px;border:0;background:transparent;border-radius:14px;padding:7px 8px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:2px}.dock button:hover{background:rgba(255,255,255,.1)}.dock button.on{background:#18a957}.dock small{font-size:10px;color:#c8d2dc}.dock-sep{width:1px;height:38px;background:rgba(255,255,255,.16)}
+.gallery{position:fixed;right:14px;top:70px;display:flex;flex-direction:column;gap:10px;z-index:4;max-height:calc(100vh - 170px);overflow:auto}
+.tile{width:176px;aspect-ratio:16/10;background:#111;border:1px solid rgba(255,255,255,.22);border-radius:16px;overflow:hidden;position:relative;box-shadow:0 12px 35px rgba(0,0,0,.45)}
+.tile video{width:100%;height:100%;object-fit:cover;transform:none}.tile.self video{transform:scaleX(-1)}
+.tile span{position:absolute;left:8px;bottom:7px;background:rgba(0,0,0,.65);padding:3px 8px;border-radius:999px;font-size:12px}
+@media(max-width:640px){.tile{width:118px}.dock button{min-width:50px}.join-card{padding:24px}}
+
+.host-gallery{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.host-gallery .tile{position:relative}

@@ -47,6 +47,9 @@
       <section class="panel">
         <div class="row" style="justify-content: space-between">
           <h2 style="margin: 0">Questions and talking</h2>
+          <label class="muted">Viewer cameras
+            <select id="cameraMode"><option value="off" selected>Nobody</option><option value="hand">If I approve</option><option value="all">Everyone</option></select>
+          </label>
           <label class="muted">Viewers can talk
             <select id="talkMode">
               <option value="off" selected>Nobody (watch and type only)</option>
@@ -56,7 +59,7 @@
           </label>
         </div>
         <div id="hands" style="margin: 10px 0"><span class="muted">No hands raised.</span></div>
-        <ul id="questions" class="questions"></ul>
+        <div id="gallery" class="host-gallery"></div><ul id="questions" class="questions"></ul>
         <p id="noQuestions" class="muted" style="font-size: 13px; margin: 0">No questions yet. Viewers can type one with the "Ask" button.</p>
       </section>
 
