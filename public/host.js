@@ -37,7 +37,7 @@ function connect() {
     if (msg.type === 'demand') onDemand(msg);
     if (msg.type === 'stats') renderViewers(msg.viewers);
     if (msg.type === 'signal') onSignal(msg);
-    if (msg.type === 'question') addQuestion(msg);
+    if (msg.type === 'question'||msg.type==='chat') addQuestion(msg);
     if (msg.type === 'talk_mode') $('talkMode').value = msg.mode;
     if (msg.type === 'camera_mode') $('cameraMode').value = msg.mode;
   };
@@ -685,6 +685,8 @@ $('saveBtn').onclick = async () => {
   });
   refreshState();
 };
+$('chatSend').onclick=()=>{const text=$('chatIn').value.trim();if(!text)return;ws.send(JSON.stringify({type:'chat',text}));addQuestion({name:'You',text,at:Date.now()});$('chatIn').value='';};
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('chatSend').click();});
 $('shareBtn').onclick = startShare;
 $('cameraBtn').onclick = toggleCamera;
 $('stopBtn').onclick = stopShare;

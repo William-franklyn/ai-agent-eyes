@@ -108,7 +108,7 @@ function connect() {
     } else if (msg.type === 'peer_signal') { onPeerSignal(msg);
     } else if (msg.type === 'talk') {
       onTalkPermission(msg);
-    } else if (msg.type === 'question_ack') {
+    } else if (msg.type === 'chat') { $('askbox').style.display='block'; $('askStatus').textContent=`${msg.name}: ${msg.text}`; setHud(`${msg.name}: ${msg.text}`); } else if (msg.type === 'question_ack') {
       $('askStatus').textContent = msg.ok ? 'Sent to the presenter.' : msg.reason || 'The presenter is not connected.';
       if (msg.ok) $('askIn').value = '';
     } else if (msg.type === 'rtc_full') {
@@ -353,7 +353,7 @@ $('askCancel').onclick = () => ($('askbox').style.display = 'none');
 $('askSend').onclick = () => {
   const text = $('askIn').value.trim();
   if (!text || ws?.readyState !== WebSocket.OPEN) return;
-  ws.send(JSON.stringify({ type: 'question', text }));
+  ws.send(JSON.stringify({ type: 'chat', text }));
   $('askStatus').textContent = 'Sending...';
 };
 $('askIn').addEventListener('keydown', (e) => {

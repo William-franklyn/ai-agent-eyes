@@ -177,7 +177,8 @@ export class RelayHub {
           if (v.approved) v.hand = false; // their hand was answered
           this.sendTalk(v);
         }
-      } else if (msg.type === 'camera_mode' && TALK_MODES.includes(msg.mode)) {
+      } else if (msg.type === 'chat') { const text=String(msg.text||'').slice(0,500); if(text){const out={type:'chat',from:'host',name:'Host',text,at:Date.now()}; for(const v of this.viewers.values())this.sendJson(v.ws,out);} }
+      else if (msg.type === 'camera_mode' && TALK_MODES.includes(msg.mode)) {
         this.setCameraMode(msg.mode);
       } else if (msg.type === 'allow_camera') {
         const v = this.viewers.get(msg.id);
@@ -416,6 +417,7 @@ export class RelayHub {
       }
       // WebRTC signaling, viewer -> host. We add the viewer's IP as the server
       // sees it, which helps the host when the browser hides its local address.
+      else if (msg.type === 'chat') { const text=String(msg.text||'').slice(0,500); if(text){const out={type:'chat',from:id,name:v.name,text,at:Date.now()}; this.sendJson(this.host,out); for(const x of this.viewers.values())if(x.id!==id)this.sendJson(x.ws,out);} }
       else if (msg.type === 'camera_hand') { v.cameraHand=Boolean(msg.up)&&!this.canCamera(v); this.sendCamera(v); }
       else if (msg.type === 'camera_on') { v.cameraOn=Boolean(msg.on)&&this.canCamera(v); this.broadcastRoster(); }
       else if (msg.type === 'peer_signal') { const to=this.viewers.get(msg.to); if(to && (v.cameraOn||to.cameraOn)) this.sendJson(to.ws,{type:'peer_signal',from:id,name:v.name,data:msg.data}); }
