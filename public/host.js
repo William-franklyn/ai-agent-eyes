@@ -58,13 +58,16 @@ function sendBinary(type, arrayBuffer) {
 // track (screen sound and/or microphone), built with the Web Audio API.
 let recordStream = null;
 let micStream = null;
+let screenStream = null;
+let cameraStream = null;
+let sourceMode = 'screen';
 let audioCtx = null;
 
 async function startShare() {
   const wantScreenAudio = $('optScreenAudio').checked;
   const wantMic = $('optMic').checked;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
       video: { frameRate: { ideal: 24, max: 30 }, width: { max: 1920 }, height: { max: 1080 } },
       // Ask for the sound too. Turn off echo cancellation and other voice
       // processing, which would make music and video sound worse.
@@ -85,10 +88,12 @@ async function startShare() {
     }
   }
 
+  stream = screenStream;
+  sourceMode = 'screen';
   applyContentHint();
   recordStream = buildRecordStream();
   $('preview').srcObject = stream; // the preview stays muted so you don't hear yourself twice
-  stream.getVideoTracks()[0].addEventListener('ended', stopShare); // user clicked browser's "Stop sharing"
+  screenStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'screen') stopShare(); });
   $('shareBtn').disabled = true;
   $('stopBtn').disabled = false;
   $('optScreenAudio').disabled = $('optMic').disabled = true;
@@ -103,7 +108,7 @@ function buildRecordStream() {
   const sources = [stream, micStream].filter((s) => s && s.getAudioTracks().length);
   const videoTrack = stream.getVideoTracks()[0];
   const labels = [];
-  if (stream.getAudioTracks().length) labels.push('screen audio');
+  if (stream.getAudioTracks().length) labels.push(sourceMode === 'camera' ? 'camera audio' : 'screen audio');
   if (micStream?.getAudioTracks().length) labels.push('microphone');
   $('audioInfo').textContent = labels.length
     ? `Sending sound: ${labels.join(' + ')}. Opus to WebRTC and video viewers, raw PCM to frames viewers.`
@@ -116,15 +121,90 @@ function buildRecordStream() {
   return new MediaStream([videoTrack, ...mixOut.stream.getAudioTracks()]);
 }
 
+
+function updateCameraBtn() {
+  const on = sourceMode === 'camera' && Boolean(stream);
+  $('cameraBtn').classList.toggle('active', on);
+  $('cameraBtn').setAttribute('aria-pressed', String(on));
+  $('cameraBtn').textContent = on ? '📷 Camera on' : '📷 Camera';
+}
+
+async function switchSource(mode) {
+  const next = mode === 'camera' ? cameraStream : screenStream;
+  if (!next) return;
+  sourceMode = mode;
+  stream = next;
+  $('content').value = mode === 'camera' ? 'motion' : 'detail';
+  // Pause the hidden source so viewers and the preview only get the chosen one.
+  if (screenStream) screenStream.getVideoTracks().forEach((t) => { t.enabled = mode === 'screen'; });
+  if (cameraStream) cameraStream.getVideoTracks().forEach((t) => { t.enabled = mode === 'camera'; });
+  applyContentHint();
+  const oldAudioCtx = audioCtx;
+  recordStream = buildRecordStream();
+  oldAudioCtx?.close();
+  $('preview').srcObject = stream;
+  $('preview').classList.toggle('camera', mode === 'camera');
+  updateCameraBtn();
+  // Swap tracks in place for WebRTC viewers, no reconnect needed.
+  for (const [id, { pc }] of peers) {
+    let renegotiate = false;
+    for (const track of recordStream.getTracks()) {
+      const sender = pc.getSenders().find((x) => x.track?.kind === track.kind);
+      if (sender) { if (sender.track !== track) await sender.replaceTrack(track).catch(() => {}); }
+      else { pc.addTrack(track, recordStream); renegotiate = true; }
+    }
+    if (renegotiate) {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      sendSignal(id, { sdp: pc.localDescription.toJSON() });
+    }
+    applySenderSettings(pc);
+  }
+  stopPcm();
+  onDemand({ ...demand, restart: true });
+}
+
+async function toggleCamera() {
+  if (sourceMode === 'camera' && stream) {
+    if (screenStream) return switchSource('screen');
+    return stopShare();
+  }
+  try {
+    if (!cameraStream) {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+        audio: micStream ? false : { echoCancellation: true, noiseSuppression: true },
+      });
+      cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
+    }
+  } catch (err) {
+    alert('Camera was blocked or not found: ' + err.message);
+    return;
+  }
+  if (!stream) {
+    // Camera first, no screen share yet: go live with the camera alone.
+    $('shareBtn').disabled = true;
+    $('stopBtn').disabled = false;
+    $('optScreenAudio').disabled = $('optMic').disabled = true;
+    setBadge(true);
+    ws.send(JSON.stringify({ type: 'live' }));
+  }
+  await switchSource('camera');
+}
+
 function stopShare() {
   closeAllPeers();
   stopRecorder();
   stopFrames();
   stopPcm();
-  stream?.getTracks().forEach((t) => t.stop());
+  screenStream?.getTracks().forEach((t) => t.stop());
+  cameraStream?.getTracks().forEach((t) => t.stop());
   micStream?.getTracks().forEach((t) => t.stop());
   audioCtx?.close();
-  stream = micStream = recordStream = audioCtx = null;
+  stream = screenStream = cameraStream = micStream = recordStream = audioCtx = null;
+  sourceMode = 'screen';
+  updateCameraBtn();
+  $('preview').classList.remove('camera');
   $('preview').srcObject = null;
   $('shareBtn').disabled = false;
   $('stopBtn').disabled = true;
@@ -594,6 +674,7 @@ $('saveBtn').onclick = async () => {
   refreshState();
 };
 $('shareBtn').onclick = startShare;
+$('cameraBtn').onclick = toggleCamera;
 $('stopBtn').onclick = stopShare;
 $('bitrate').onchange = () => {
   if (stream && demand.video) startRecorder();

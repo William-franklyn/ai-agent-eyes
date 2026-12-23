@@ -72,3 +72,6 @@ button.on { background: #238636; border-color: #2ea043; }
 
 .stage { overflow: hidden; }
 .stage video, .stage img { transform-origin: center center; }
+
+.preview.camera{transform:scaleX(-1)}
+#cameraBtn.active{background:#0a7d42;color:#fff}
