@@ -179,3 +179,20 @@ npm test
 ## Built by
 
 William Mahunda. MIT License.
+
+## For AI agents: MCP
+
+AI Agent Eyes includes an MCP server so agents can join a live session and see it.
+
+```json
+{
+  "mcpServers": {
+    "ai-agent-eyes": {
+      "command": "node",
+      "args": ["/path/to/ai-agent-eyes/mcp/server.js"]
+    }
+  }
+}
+```
+
+Tools: `eyes_join` with viewer URL and PIN, `eyes_screenshot` for the latest frame, `eyes_ask` to message the host, `eyes_status`, and `eyes_leave`.

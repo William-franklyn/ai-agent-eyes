@@ -14,7 +14,8 @@
     "pack": "electron-builder --dir",
     "dist:win": "electron-builder --win nsis portable",
     "dist:mac": "electron-builder --mac dmg",
-    "dist:linux": "electron-builder --linux AppImage"
+    "dist:linux": "electron-builder --linux AppImage",
+    "mcp": "node mcp/server.js"
   },
   "author": "William Mahunda",
   "license": "MIT",
@@ -38,7 +39,8 @@
       "desktop/",
       "server/",
       "public/",
-      "package.json"
+      "package.json",
+      "mcp/"
     ],
     "win": {
       "target": [
@@ -68,5 +70,8 @@
       "category": "Network",
       "icon": "build/icon.png"
     }
+  },
+  "bin": {
+    "ai-agent-eyes-mcp": "mcp/server.js"
   }
 }
