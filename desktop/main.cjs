@@ -25,7 +25,7 @@ let win = null;
 
 // --- start the server as a child process ---
 function startServer() {
-  serverProc = spawn(process.execPath, [SERVER, '--port', String(PORT)], {
+  serverProc = spawn(process.execPath, [SERVER, '--port', String(PORT), '--online'], {
     // ELECTRON_RUN_AS_NODE makes the Electron binary behave as plain Node,
     // so we can run server/index.js with zero external dependencies.
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
@@ -61,8 +61,11 @@ function waitForServer(cb, tries = 0) {
 // --- the window ---
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    width: 1400,
+    height: 900,
+    minWidth: 980,
+    minHeight: 680,
+    autoHideMenuBar: true,
     title: 'AI Agent Eyes',
     backgroundColor: '#0d1117',
     webPreferences: { contextIsolation: true, nodeIntegration: false },
@@ -76,6 +79,8 @@ function createWindow() {
   });
 }
 
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { if (win) { win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   // The dashboard asks for microphone and screen. Grant those automatically so
   // the teacher isn't stuck on permission prompts.

@@ -1,7 +1,7 @@
 {
   "name": "ai-agent-eyes",
-  "version": "0.1.0",
-  "description": "Offline LAN screen broadcaster built to demonstrate core networking concepts: TCP vs UDP, subnets, broadcast discovery, NAT, RTT and backpressure.",
+  "version": "0.2.0",
+  "description": "Share your screen or camera live with AI agents and people by link and PIN.",
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {
@@ -11,7 +11,10 @@
     "test": "node tools/selftest.js",
     "desktop": "electron .",
     "dist": "electron-builder --win nsis",
-    "pack": "electron-builder --dir"
+    "pack": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage"
   },
   "author": "William Mahunda",
   "license": "MIT",
@@ -28,9 +31,9 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.williammahunda.hotspothangout",
+    "appId": "com.williammahunda.aiagenteyes",
     "productName": "AI Agent Eyes",
-    "asar": false,
+    "asar": true,
     "files": [
       "desktop/",
       "server/",
@@ -38,12 +41,32 @@
       "package.json"
     ],
     "win": {
-      "target": "nsis"
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AI Agent Eyes"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Network",
+      "icon": "build/icon.png"
     }
   }
 }
