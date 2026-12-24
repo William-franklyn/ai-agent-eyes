@@ -172,7 +172,7 @@ async function toggleCamera() {
   try {
     if (!cameraStream) {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } },
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, ...($('cameraSelect').value?{deviceId:{exact:$('cameraSelect').value}}:{}) },
         audio: micStream ? false : { echoCancellation: true, noiseSuppression: true },
       });
       cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
@@ -708,3 +708,5 @@ setInterval(async () => {
 connect();
 refreshState();
 setInterval(refreshState, 3000);
+
+async function loadCameras(){try{const ds=await navigator.mediaDevices.enumerateDevices();$('cameraSelect').innerHTML='<option value="">Default camera</option>'+ds.filter(d=>d.kind==='videoinput').map((d,i)=>`<option value="${d.deviceId}">${d.label||'Camera '+(i+1)}</option>`).join('');}catch{}} loadCameras(); navigator.mediaDevices?.addEventListener?.('devicechange',loadCameras); $('cameraSelect').onchange=()=>{cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null; if(sourceMode==='camera')toggleCamera();};
