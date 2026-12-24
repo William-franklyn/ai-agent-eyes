@@ -211,3 +211,12 @@ The viewer/host pages are served by the app, so a new app version updates the
 site for everyone. Publish each Windows build as a GitHub Release; users
 download the new .exe. A website-only deploy cannot stream a local screen,
 the host app must run on the host computer.
+
+## Run it
+
+```bash
+git pull
+npm install
+npm run desktop          # online public link
+npm run desktop:offline  # local Wi-Fi only, no internet
+```
