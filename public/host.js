@@ -515,7 +515,7 @@ function startFrames() {
     canvas.height = Math.round(video.videoHeight * scale);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(async (blob) => blob && sendBinary(MSG_FRAME, await blob.arrayBuffer()), 'image/jpeg', 0.7);
-  }, 1000 / 6); // 6 frames per second
+  }, 1000 / 12); // 6 frames per second
 }
 
 function stopFrames() {

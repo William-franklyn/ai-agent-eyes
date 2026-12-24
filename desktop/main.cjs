@@ -81,7 +81,7 @@ function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { win.restore(); win.focus(); } });
-app.whenReady().then(() => {
+app.commandLine.appendSwitch('enable-gpu-rasterization'); app.commandLine.appendSwitch('enable-zero-copy'); app.whenReady().then(() => {
   // The dashboard asks for microphone and screen. Grant those automatically so
   // the teacher isn't stuck on permission prompts.
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(true));
