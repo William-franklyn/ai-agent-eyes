@@ -420,6 +420,7 @@ export class RelayHub {
       else if (msg.type === 'chat') { const text=String(msg.text||'').slice(0,500); if(text){const out={type:'chat',from:id,name:v.name,text,at:Date.now()}; this.sendJson(this.host,out); for(const x of this.viewers.values())if(x.id!==id)this.sendJson(x.ws,out);} }
       else if (msg.type === 'camera_hand') { v.cameraHand=Boolean(msg.up)&&!this.canCamera(v); this.sendCamera(v); }
       else if (msg.type === 'camera_on') { v.cameraOn=Boolean(msg.on)&&this.canCamera(v); this.broadcastRoster(); }
+      else if (msg.type === 'cam_frame' && v.cameraOn && this.canCamera(v)) { this.sendJson(this.host,{type:'cam_frame',from:id,name:v.name,img:String(msg.img||'').slice(0,200000)}); }
       else if (msg.type === 'peer_signal') { const to=this.viewers.get(msg.to); if(to && (v.cameraOn||to.cameraOn)) this.sendJson(to.ws,{type:'peer_signal',from:id,name:v.name,data:msg.data}); }
       else if (msg.type === 'signal' && v.mode === 'rtc') {
         this.sendJson(this.host, { type: 'signal', from: id, ip: v.ip, data: msg.data });

@@ -563,9 +563,10 @@ async function toggleCamera(){
  try{localCamera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:24}},audio:{echoCancellation:true,noiseSuppression:true}});}catch(e){return alert('Camera blocked: '+e.message);}
  tile(myId,$('nameIn').value||'You',true).srcObject=localCamera;
  const vs=pc?.getTransceivers().find(t=>t.receiver.track?.kind==='video')?.sender; vs?.replaceTrack(localCamera.getVideoTracks()[0]).catch(()=>{});
- ws?.send(JSON.stringify({type:'camera_on',on:true}));updateCameraBtn();syncPeerCameras(true);
+ ws?.send(JSON.stringify({type:'camera_on',on:true}));updateCameraBtn();syncPeerCameras(true);startCamFrames();
 }
-function stopCamera(){pc?.getTransceivers().find(t=>t.receiver.track?.kind==='video')?.sender.replaceTrack(null).catch(()=>{});localCamera?.getTracks().forEach(t=>t.stop());localCamera=null;removeTile(myId);ws?.send(JSON.stringify({type:'camera_on',on:false}));for(const id of [...peerCams.keys()])closePeerCam(id);updateCameraBtn();}
+let camFrameTimer=null;function startCamFrames(){stopCamFrames();const c=document.createElement('canvas');c.width=480;c.height=270;camFrameTimer=setInterval(()=>{const v=document.querySelector(`[data-tile="${myId}"] video`);if(!v||!localCamera||ws?.readyState!==1)return;c.getContext('2d').drawImage(v,0,0,480,270);ws.send(JSON.stringify({type:'cam_frame',img:c.toDataURL('image/jpeg',0.6)}));},200);}function stopCamFrames(){if(camFrameTimer)clearInterval(camFrameTimer);camFrameTimer=null;}
+function stopCamera(){stopCamFrames();pc?.getTransceivers().find(t=>t.receiver.track?.kind==='video')?.sender.replaceTrack(null).catch(()=>{});localCamera?.getTracks().forEach(t=>t.stop());localCamera=null;removeTile(myId);ws?.send(JSON.stringify({type:'camera_on',on:false}));for(const id of [...peerCams.keys()])closePeerCam(id);updateCameraBtn();}
 function closePeerCam(id){peerCams.get(id)?.close();peerCams.delete(id);removeTile(id);}
 function makePeerCam(id,name){let pc=peerCams.get(id);if(pc)return pc;pc=new RTCPeerConnection(RTC_CONFIG);peerCams.set(id,pc);
  pc.onicecandidate=e=>ws?.send(JSON.stringify({type:'peer_signal',to:id,data:{candidate:e.candidate?.toJSON()||null}}));

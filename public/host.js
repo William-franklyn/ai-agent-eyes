@@ -36,6 +36,7 @@ function connect() {
     const msg = JSON.parse(e.data);
     if (msg.type === 'demand') onDemand(msg);
     if (msg.type === 'stats') renderViewers(msg.viewers);
+    if (msg.type === 'cam_frame') { let tile=document.querySelector(`[data-host-tile="${msg.from}"]`); if(!tile){tile=document.createElement('div');tile.className='tile';tile.dataset.hostTile=msg.from;tile.innerHTML='<img style="width:100%;height:100%;object-fit:cover"><span></span>';$('gallery').append(tile);} const im=tile.querySelector('img'); if(im)im.src=msg.img; tile.querySelector('span').textContent=msg.name||'Viewer'; }
     if (msg.type === 'signal') onSignal(msg);
     if (msg.type === 'question'||msg.type==='chat') addQuestion(msg);
     if (msg.type === 'talk_mode') $('talkMode').value = msg.mode;
