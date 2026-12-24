@@ -121,7 +121,7 @@ export function createHttpServer(state, tls = null) {
 
     // ---------- host-only routes (must come from this machine) ----------
     if (p === '/host' || p.startsWith('/api/host/')) {
-      if (!local) return sendJson(res, 403, { error: 'Host controls only work on the host machine (localhost).' });
+      if (!local && !process.env.RENDER) return sendJson(res, 403, { error: 'Host controls only work on the host machine (localhost).' });
 
       if (req.method === 'GET' && p === '/host') return sendFile(res, 'host.html');
 
