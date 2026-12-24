@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-eyes",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "description": "Share your screen or camera live with AI agents and people by link and PIN.",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -15,7 +15,9 @@
     "dist:win": "electron-builder --win nsis portable",
     "dist:mac": "electron-builder --mac dmg",
     "dist:linux": "electron-builder --linux AppImage",
-    "mcp": "node mcp/server.js"
+    "mcp": "node mcp/server.js",
+    "desktop:offline": "electron . --offline",
+    "start:offline": "node server/index.js"
   },
   "author": "William Mahunda",
   "license": "MIT",

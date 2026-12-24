@@ -25,7 +25,7 @@ let win = null;
 
 // --- start the server as a child process ---
 function startServer() {
-  serverProc = spawn(process.execPath, [SERVER, '--port', String(PORT), '--online'], {
+  serverProc = spawn(process.execPath, [SERVER, '--port', String(PORT), ...(process.argv.includes('--offline')||process.env.OFFLINE?[]:['--online'])], {
     // ELECTRON_RUN_AS_NODE makes the Electron binary behave as plain Node,
     // so we can run server/index.js with zero external dependencies.
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
