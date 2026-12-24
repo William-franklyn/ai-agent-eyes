@@ -177,7 +177,7 @@ export class RelayHub {
           if (v.approved) v.hand = false; // their hand was answered
           this.sendTalk(v);
         }
-      } else if (msg.type === 'chat') { const text=String(msg.text||'').slice(0,500); if(text){const out={type:'chat',from:'host',name:'Host',text,at:Date.now()}; for(const v of this.viewers.values())this.sendJson(v.ws,out);} }
+      } else if (msg.type === 'chat') { const text=String(msg.text||'').slice(0,500); if(text){const out={type:'chat',from:'host',name:'Host',text,at:Date.now()}; (this.agentMessages??=[]).push(out); for(const v of this.viewers.values())this.sendJson(v.ws,out);} }
       else if (msg.type === 'camera_mode' && TALK_MODES.includes(msg.mode)) {
         this.setCameraMode(msg.mode);
       } else if (msg.type === 'allow_camera') {

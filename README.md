@@ -6,6 +6,10 @@ You share. The agent joins as a viewer. It can watch live, zoom in and out, take
 
 AI agents often guess from page structure. AI Agent Eyes lets an agent see the real screen you see, so it can help with code errors, forms, websites, apps, and live work.
 
+## Agent first
+
+Give your agent the MCP link from the host dashboard: `https://YOUR-LINK/mcp?pin=YOUR_PIN`. The agent can see with `eyes_screenshot`, chat with `eyes_say`, read you with `eyes_messages`, and check who is live with `eyes_status`. Humans are viewers. Agents are the product.
+
 ## For people
 
 1. Start the host.

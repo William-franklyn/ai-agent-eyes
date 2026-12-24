@@ -78,14 +78,15 @@ export function createHttpServer(state, tls = null) {
 
     if (p === '/mcp') {
       if (state.pin && url.searchParams.get('pin') !== state.pin) return sendJson(res,401,{error:'PIN required: use /mcp?pin=YOUR_PIN'});
-      if (req.method !== 'POST') return sendJson(res,200,{name:'ai-agent-eyes',transport:'streamable-http',tools:['eyes_screenshot','eyes_say','eyes_status']});
+      if (req.method !== 'POST') return sendJson(res,200,{name:'ai-agent-eyes',transport:'streamable-http',tools:['eyes_screenshot','eyes_say','eyes_status','eyes_messages']});
       const body=await readBody(req); const reply=(result)=>sendJson(res,200,{jsonrpc:'2.0',id:body.id??null,result});
       if(body.method==='initialize')return reply({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'ai-agent-eyes',version:'0.3.0'}});
-      if(body.method==='tools/list')return reply({tools:[{name:'eyes_screenshot',description:'See the host screen or camera now',inputSchema:{type:'object',properties:{}}},{name:'eyes_say',description:'Chat with the host in real time',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']}},{name:'eyes_status',description:'Check if host is live',inputSchema:{type:'object',properties:{}}}]});
+      if(body.method==='tools/list')return reply({tools:[{name:'eyes_screenshot',description:'See the host screen or camera now',inputSchema:{type:'object',properties:{}}},{name:'eyes_say',description:'Chat with the host in real time',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']}},{name:'eyes_status',description:'Check if host is live and who is on camera',inputSchema:{type:'object',properties:{}}},{name:'eyes_messages',description:'Read new chat messages from the host',inputSchema:{type:'object',properties:{}}}]});
       if(body.method==='tools/call'){const n=body.params?.name,a=body.params?.arguments||{};
         if(n==='eyes_screenshot'){const f=state.relay.lastFrame;return reply({content:f?[{type:'image',data:f.toString('base64'),mimeType:'image/jpeg'}]:[{type:'text',text:'No frame yet. Ask host to share screen or camera.'}]});}
         if(n==='eyes_say'){state.relay.host&&state.relay.sendJson(state.relay.host,{type:'chat',from:'agent',name:'Agent',text:String(a.text||'').slice(0,500)});return reply({content:[{type:'text',text:'Sent to host.'}]});}
-        if(n==='eyes_status')return reply({content:[{type:'text',text:state.relay.live?'Host is live.':'Host is not sharing yet.'}]});
+        if(n==='eyes_status')return reply({content:[{type:'text',text:(state.relay.live?'Host is live. ':'Host is not sharing yet. ')+'Viewers: '+[...state.relay.viewers.values()].map(v=>v.name+(v.cameraOn?' (camera on)':'')).join(', ')}]});
+        if(n==='eyes_messages'){const m=state.relay.agentMessages||[];state.relay.agentMessages=[];return reply({content:[{type:'text',text:m.length?m.map(x=>x.name+': '+x.text).join('\n'):'No new messages.'}]});}
       }
       return reply({});
     }
