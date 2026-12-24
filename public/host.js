@@ -686,7 +686,7 @@ $('saveBtn').onclick = async () => {
 $('chatSend').onclick=()=>{const text=$('chatIn').value.trim();if(!text)return;ws.send(JSON.stringify({type:'chat',text}));addQuestion({name:'You',text,at:Date.now()});$('chatIn').value='';};
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('chatSend').click();});
 $('shareBtn').onclick = startShare;
-$('cameraBtn').onclick = toggleCamera;
+$('cameraBtn').onclick = async () => { if(sourceMode!=='camera'){ await loadCameras(); const sel=$('cameraSelect'); const names=[...sel.options].map((o,i)=>`${i+1}. ${o.text}`).join('\n'); const pick=prompt('Pick camera:\n'+names+'\n\nType number:', '1'); if(pick===null)return; const idx=Number(pick)-1; if(sel.options[idx]){sel.selectedIndex=idx; cameraStream?.getTracks().forEach(t=>t.stop()); cameraStream=null;} } toggleCamera(); };
 $('stopBtn').onclick = stopShare;
 $('bitrate').onchange = () => {
   if (stream && demand.video) startRecorder();
