@@ -178,7 +178,7 @@ async function toggleCamera() {
       cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
     }
   } catch (err) {
-    alert('Camera was blocked or not found: ' + err.message);
+    try{ cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false}); }catch(e2){ alert('Camera was blocked or not found: '+e2.message); return; }
     return;
   }
   if (!stream) {
