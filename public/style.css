@@ -90,10 +90,10 @@ button.on { background: #238636; border-color: #2ea043; }
 .brand.small{font-size:15px}.status{background:rgba(10,15,20,.72);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(12px);padding:8px 12px;border-radius:999px;font-size:13px}
 .hud{justify-content:center;bottom:16px;z-index:6}.dock{display:flex;gap:4px;align-items:center;background:rgba(13,19,26,.86);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:7px;box-shadow:0 16px 50px rgba(0,0,0,.5);max-width:calc(100vw - 16px);overflow-x:auto}
 .dock button{min-width:58px;border:0;background:transparent;border-radius:14px;padding:7px 8px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:2px}.dock button:hover{background:rgba(255,255,255,.1)}.dock button.on{background:#18a957}.dock small{font-size:10px;color:#c8d2dc}.dock-sep{width:1px;height:38px;background:rgba(255,255,255,.16)}
-.gallery{position:fixed;right:14px;top:70px;display:flex;flex-direction:column;gap:10px;z-index:4;max-height:calc(100vh - 170px);overflow:auto}
+.gallery{position:fixed;left:12px;right:12px;bottom:92px;display:grid;gap:10px;z-index:4;max-height:45vh}.gallery .tile{width:auto;height:auto;aspect-ratio:16/9}
 .tile{width:176px;aspect-ratio:16/10;background:#111;border:1px solid rgba(255,255,255,.22);border-radius:16px;overflow:hidden;position:relative;box-shadow:0 12px 35px rgba(0,0,0,.45)}
 .tile video{width:100%;height:100%;object-fit:cover;transform:none}.tile.self video{transform:scaleX(-1)}
 .tile span{position:absolute;left:8px;bottom:7px;background:rgba(0,0,0,.65);padding:3px 8px;border-radius:999px;font-size:12px}
 @media(max-width:640px){.tile{width:118px}.dock button{min-width:50px}.join-card{padding:24px}}
 
-.host-gallery{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.host-gallery .tile{position:relative}
+.host-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}.host-gallery .tile{position:relative}

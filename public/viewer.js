@@ -553,7 +553,7 @@ function showFrame(buf) {
 
 // Viewer cameras: peer-to-peer mesh, only when host admin allows it.
 function tile(id,name,self=false){ let el=document.querySelector(`[data-tile="${id}"]`); if(!el){el=document.createElement('div');el.className='tile'+(self?' self':'');el.dataset.tile=id;el.innerHTML=`<video autoplay playsinline ${self?'muted':''}></video><span></span>`;$('gallery').append(el);} el.querySelector('span').textContent=name+(self?' (you)':''); return el.querySelector('video'); }
-function removeTile(id){document.querySelector(`[data-tile="${id}"]`)?.remove();}
+function removeTile(id){document.querySelector(`[data-tile="${id}"]`)?.remove();layoutStage();} function layoutStage(){const g=$('gallery'),n=g.children.length;g.style.gridTemplateColumns=`repeat(${Math.max(1,Math.ceil(Math.sqrt(n+1)))},1fr)`;}
 function updateCameraBtn(){const b=$('cameraBtn');b.classList.toggle('on',Boolean(localCamera));b.innerHTML=localCamera?'📷<small>On air</small>':cameraHand?'📷<small>Asked</small>':'📷<small>Camera</small>';}
 function onCameraPermission(msg){const wasHand=cameraHand;cameraAllowed=msg.allowed;cameraMode=msg.mode;cameraHand=Boolean(msg.hand);if(!cameraAllowed&&localCamera)stopCamera();updateCameraBtn();if(cameraAllowed&&wasHand&&!localCamera){setHud('Host approved your camera');toggleCamera();}}
 async function toggleCamera(){
@@ -574,7 +574,7 @@ function makePeerCam(id,name){let pc=peerCams.get(id);if(pc)return pc;pc=new RTC
  return pc;}
 async function offerPeerCam(person){const pc=makePeerCam(person.id,person.name);if(pc.signalingState!=='stable')return;await pc.setLocalDescription(await pc.createOffer());ws?.send(JSON.stringify({type:'peer_signal',to:person.id,data:{sdp:pc.localDescription.toJSON()}}));}
 function syncPeerCameras(force=false){
- const onAir=roster.filter(v=>v.cameraOn&&v.id!==myId);
+ const onAir=roster.filter(v=>v.cameraOn&&v.onStage!==false&&v.id!==myId); for(const v of roster)if(v.id!==myId&&(!v.cameraOn||v.onStage===false))removeTile(v.id); layoutStage();
  for(const id of [...peerCams.keys()])if(!localCamera&&!onAir.some(v=>v.id===id))closePeerCam(id);
  if(localCamera)for(const person of roster.filter(v=>v.id!==myId))offerPeerCam(person).catch(()=>{});
 }

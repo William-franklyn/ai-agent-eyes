@@ -596,9 +596,9 @@ function talkCell(v) {
   return `${v.hand ? '<span class="warn">hand up</span> ' : ''}<button data-allow="${v.id}">Let talk</button>`;
 }
 
-function cameraCell(v){ if(v.cameraOn)return '<span class="good">📷 on air</span>'; if(v.canCamera)return '<span class="muted">📷 allowed</span>'; if(v.cameraHand)return `<span class="warn">📷 wants camera</span> <button data-allow-camera="${v.id}">Allow</button>`; return '<span class="muted">📷 off</span>'; }
+function cameraCell(v){ if(v.cameraOn)return `<span class="good">📷 on air</span> <button data-stage="${v.id}" data-on="${v.onStage===false?1:0}">${v.onStage===false?'Add to screen':'Remove from screen'}</button>`; if(v.canCamera)return '<span class="muted">📷 allowed</span>'; if(v.cameraHand)return `<span class="warn">📷 wants camera</span> <button data-allow-camera="${v.id}">Allow</button>`; return '<span class="muted">📷 off</span>'; }
 function onTalkClick(e) {
-  const allowCam=e.target.dataset?.allowCamera; if(allowCam&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'allow_camera',id:allowCam,allow:true}));
+  const stage=e.target.dataset?.stage; if(stage&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'stage',id:stage,on:e.target.dataset.on==='1'})); const allowCam=e.target.dataset?.allowCamera; if(allowCam&&ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'allow_camera',id:allowCam,allow:true}));
   const allow = e.target.dataset?.allow;
   const deny = e.target.dataset?.deny;
   if ((allow || deny) && ws?.readyState === WebSocket.OPEN) {

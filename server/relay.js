@@ -183,7 +183,7 @@ export class RelayHub {
       } else if (msg.type === 'allow_camera') {
         const v = this.viewers.get(msg.id);
         if (v) { v.cameraApproved = Boolean(msg.allow); if (v.cameraApproved) v.cameraHand = false; this.sendCamera(v); this.broadcastRoster(); }
-      } else if (msg.type === 'signal') {
+      } else if (msg.type === 'stage') { const v=this.viewers.get(msg.id); if(v){v.onStage=Boolean(msg.on); this.broadcastRoster();} } else if (msg.type === 'signal') {
         // WebRTC signaling, host -> one viewer. We only pass it along.
         const v = this.viewers.get(msg.to);
         if (v && v.mode === 'rtc') this.sendJson(v.ws, { type: 'signal', data: msg.data });
@@ -225,7 +225,7 @@ export class RelayHub {
   setCameraMode(mode){ this.cameraMode=mode; if(mode!=='hand') for(const v of this.viewers.values()) v.cameraApproved=false; for(const v of this.viewers.values()) this.sendCamera(v); this.sendJson(this.host,{type:'camera_mode',mode}); this.broadcastRoster(); }
   canCamera(v){ return this.cameraMode==='all' || (this.cameraMode==='hand' && v.cameraApproved); }
   sendCamera(v){ const allowed=this.canCamera(v); if(!allowed) v.cameraOn=false; this.sendJson(v.ws,{type:'camera',allowed,mode:this.cameraMode,hand:v.cameraHand}); }
-  broadcastRoster(){ const roster=[...this.viewers.values()].map(v=>({id:v.id,name:v.name,cameraOn:Boolean(v.cameraOn&&this.canCamera(v))})); for(const v of this.viewers.values()) this.sendJson(v.ws,{type:'roster',viewers:roster}); if(this.host) this.sendJson(this.host,{type:'roster',viewers:roster}); }
+  broadcastRoster(){ const roster=[...this.viewers.values()].map(v=>({id:v.id,name:v.name,cameraOn:Boolean(v.cameraOn&&this.canCamera(v)),onStage:v.onStage!==false})); for(const v of this.viewers.values()) this.sendJson(v.ws,{type:'roster',viewers:roster}); if(this.host) this.sendJson(this.host,{type:'roster',viewers:roster}); }
   onQuestion(v, text) {
     const now = Date.now();
     const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, QUESTION_MAX_CHARS);
@@ -511,7 +511,7 @@ export class RelayHub {
       sharedIp: perIp.get(v.ip),
       hand: v.hand,
       canTalk: this.canTalk(v),
-      talking: v.talking, cameraHand:v.cameraHand, canCamera:this.canCamera(v), cameraOn:Boolean(v.cameraOn&&this.canCamera(v)),
+      talking: v.talking, cameraHand:v.cameraHand, canCamera:this.canCamera(v), cameraOn:Boolean(v.cameraOn&&this.canCamera(v)),onStage:v.onStage!==false,
     }));
   }
 
