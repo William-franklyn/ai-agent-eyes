@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: ai-agent-eyes
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server/index.js --port $PORT
