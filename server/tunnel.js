@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
+const URL_RE = /https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/i;
 
 // Starts cloudflared and calls onUrl(publicUrl) once Cloudflare hands us an address.
 async function ensureCloudflared(){

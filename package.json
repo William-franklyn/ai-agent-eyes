@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-eyes",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Share your screen or camera live with AI agents and people by link and PIN.",
   "type": "module",
   "main": "desktop/main.cjs",
