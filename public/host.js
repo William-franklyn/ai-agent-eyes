@@ -274,7 +274,6 @@ async function createPeer(id, ip) {
   // The audio channel must be two-way so a viewer can later talk back on it.
   // If we send no sound ourselves, open an audio channel anyway, just to listen.
   if (!recordStream.getAudioTracks().length) pc.addTransceiver('audio', { direction: 'sendrecv' });
-  pc.addTransceiver('video', { direction: 'sendrecv' });
 
   // A viewer's mic arrives here. It plays only while the server says that
   // viewer may talk; otherwise the element stays muted.

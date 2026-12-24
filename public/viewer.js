@@ -19,7 +19,7 @@ const canUseVideo = 'MediaSource' in window && MediaSource.isTypeSupported(VIDEO
 const canUseRtc = 'RTCPeerConnection' in window;
 // If WebRTC can't connect (or the host is full), we drop to this relay mode.
 const fallbackMode = canUseVideo ? 'video' : 'frames';
-let mode = params.get('mode') || (canUseRtc ? 'rtc' : fallbackMode);
+let mode = params.get('mode') || (location.hostname.endsWith('trycloudflare.com') ? 'frames' : canUseRtc ? 'rtc' : fallbackMode);
 
 const MODE_LABELS = { rtc: 'WebRTC (direct, UDP)', video: 'video (MediaSource)', frames: 'frames (JPEG)' };
 const usesVideoEl = () => mode !== 'frames'; // rtc and video both play in the <video> element
@@ -59,7 +59,7 @@ $('joinBtn').onclick = () => {
   // so we unmute video now, and for frames mode we unlock the audio engine here.
   $('video').muted = !soundWanted;
   if (mode === 'frames') ensureAudio();
-  connect();
+  connect(); if(mode==='rtc')setTimeout(()=>{if(!$('video').srcObject)fallBack('WebRTC did not connect');},6000);
   loadWhoami();
 };
 

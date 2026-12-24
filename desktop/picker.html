@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Choose what to share</title>
+<style>body{font-family:system-ui;background:#0d1117;color:#fff;margin:0;padding:20px}h2{margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}button{background:#161b22;color:#fff;border:1px solid #30363d;border-radius:14px;padding:10px;text-align:left;cursor:pointer}button:hover{border-color:#2ea043}img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}.name{margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<h2>Choose what to share</h2><div class="grid" id="grid"></div>
+<script>
+window.picker.sources().then(list=>{for(const s of list){const b=document.createElement('button');b.innerHTML=`<img src="${s.thumbnail}"><div class="name"></div>`;b.querySelector('.name').textContent=(s.id.startsWith('screen')?'🖥 ':'🪟 ')+s.name;b.onclick=()=>window.picker.choose(s.id);grid.append(b);}});
+</script>
