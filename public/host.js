@@ -172,7 +172,7 @@ async function toggleCamera() {
   try {
     if (!cameraStream) {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } },
         audio: micStream ? false : { echoCancellation: true, noiseSuppression: true },
       });
       cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
@@ -346,7 +346,7 @@ async function applySenderSettings(pc) {
 // exactly why a movie looked choppy. "motion" asks for smooth frames instead.
 function applyContentHint() {
   const track = stream?.getVideoTracks()[0];
-  if (track && 'contentHint' in track) track.contentHint = 'detail';
+  if (track && 'contentHint' in track) track.contentHint = sourceMode==='camera' ? 'motion' : 'detail';
 }
 
 function closePeer(id) {
