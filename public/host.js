@@ -172,8 +172,8 @@ async function toggleCamera() {
   try {
     if (!cameraStream) {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, ...($('cameraSelect').value?{deviceId:{ideal:$('cameraSelect').value}}:{}) },
-        audio: micStream ? false : { echoCancellation: true, noiseSuppression: true },
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, ...($('cameraSelect').value?{deviceId:{exact:$('cameraSelect').value}}:{}) },
+        audio:false,
       });
       cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
     }
