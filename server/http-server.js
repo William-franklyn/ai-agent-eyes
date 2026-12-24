@@ -164,7 +164,7 @@ export function createHttpServer(state, tls = null) {
     if (req.method === 'GET' && /^\/[\w.-]+\.(js|css|svg|png)$/.test(p) && p !== '/host.js') {
       return sendFile(res, p.slice(1));
     }
-    if (req.method === 'GET' && p === '/host.js' && local) return sendFile(res, 'host.js');
+    if (req.method === 'GET' && p === '/host.js' && (local || process.env.RENDER)) return sendFile(res, 'host.js');
 
     sendJson(res, 404, { error: 'Not found' });
   };
