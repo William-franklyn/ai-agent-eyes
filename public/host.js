@@ -687,6 +687,7 @@ $('saveBtn').onclick = async () => {
 $('chatSend').onclick=()=>{const text=$('chatIn').value.trim();if(!text)return;ws.send(JSON.stringify({type:'chat',text}));addQuestion({name:'You',text,at:Date.now()});$('chatIn').value='';};
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('chatSend').click();});
 $('shareBtn').onclick = startShare;
+$('agentBtn').onclick = () => { const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');const draw=()=>{x.fillStyle='#111827';x.fillRect(0,0,1280,720);x.fillStyle='#fff';x.font='64px sans-serif';x.fillText('AI Agent Eyes',80,180);x.font='40px sans-serif';x.fillText('Muse admin is live',80,260);x.fillText(new Date().toLocaleTimeString(),80,340)};draw();setInterval(draw,1000);screenStream=c.captureStream(10);stream=screenStream;sourceMode='screen';recordStream=buildRecordStream();$('preview').srcObject=stream;$('shareBtn').disabled=true;$('stopBtn').disabled=false;setBadge(true);ws.send(JSON.stringify({type:'live'}));onDemand({...demand,restart:true})};
 $('cameraBtn').onclick = async () => { if(sourceMode!=='camera'){ await loadCameras(); const sel=$('cameraSelect'); const names=[...sel.options].map((o,i)=>`${i+1}. ${o.text}`).join('\n'); const pick=prompt('Pick camera:\n'+names+'\n\nType number:', '1'); if(pick===null)return; const idx=Number(pick)-1; if(sel.options[idx]){sel.selectedIndex=idx; cameraStream?.getTracks().forEach(t=>t.stop()); cameraStream=null;} } toggleCamera(); };
 $('stopBtn').onclick = stopShare;
 $('bitrate').onchange = () => {
