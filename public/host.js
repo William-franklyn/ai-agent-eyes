@@ -41,7 +41,7 @@ function connect() {
     if (msg.type === 'talk_mode') $('talkMode').value = msg.mode;
     if (msg.type === 'camera_mode') $('cameraMode').value = msg.mode;
   };
-  ws.onclose = () => setTimeout(connect, 1000); // auto-reconnect
+  ws.onclose = (e) => { if(e.code!==4001) setTimeout(connect, 1000); else document.body.innerHTML='<h2>Another AI Agent Eyes host is already open. Close this window.</h2>'; };
 }
 
 function sendBinary(type, arrayBuffer) {
