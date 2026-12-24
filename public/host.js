@@ -135,7 +135,6 @@ async function switchSource(mode) {
   if (!next) return;
   sourceMode = mode;
   stream = next;
-  $('content').value = mode === 'camera' ? 'motion' : 'detail';
   // Pause the hidden source so viewers and the preview only get the chosen one.
   if (screenStream) screenStream.getVideoTracks().forEach((t) => { t.enabled = mode === 'screen'; });
   if (cameraStream) cameraStream.getVideoTracks().forEach((t) => { t.enabled = mode === 'camera'; });
@@ -324,7 +323,7 @@ function sendSignal(to, data) {
 
 // Bitrate cap and what to sacrifice when the network gets tight.
 async function applySenderSettings(pc) {
-  const motion = $('content').value === 'motion';
+  const motion = false;
   for (const sender of pc.getSenders()) {
     if (sender.track?.kind !== 'video') continue;
     const params = sender.getParameters();
@@ -333,7 +332,7 @@ async function applySenderSettings(pc) {
     params.encodings[0].maxFramerate = 30;
     // Real-time video: keep it smooth and let it get a bit blurry. Slides: keep text
     // sharp and let the frame rate drop.
-    params.degradationPreference = motion ? 'maintain-framerate' : 'maintain-resolution';
+    params.degradationPreference = 'balanced';
     try {
       await sender.setParameters(params);
     } catch (err) {
@@ -347,7 +346,7 @@ async function applySenderSettings(pc) {
 // exactly why a movie looked choppy. "motion" asks for smooth frames instead.
 function applyContentHint() {
   const track = stream?.getVideoTracks()[0];
-  if (track && 'contentHint' in track) track.contentHint = $('content').value === 'motion' ? 'motion' : 'detail';
+  if (track && 'contentHint' in track) track.contentHint = 'detail';
 }
 
 function closePeer(id) {
@@ -692,10 +691,6 @@ $('stopBtn').onclick = stopShare;
 $('bitrate').onchange = () => {
   if (stream && demand.video) startRecorder();
   for (const { pc } of peers.values()) applySenderSettings(pc); // WebRTC changes bitrate live, no restart
-};
-$('content').onchange = () => {
-  applyContentHint();
-  for (const { pc } of peers.values()) applySenderSettings(pc);
 };
 
 // Upload rate display: relay (WebSocket) plus every direct WebRTC stream
