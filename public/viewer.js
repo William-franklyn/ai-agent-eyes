@@ -555,7 +555,7 @@ function showFrame(buf) {
 function tile(id,name,self=false){ let el=document.querySelector(`[data-tile="${id}"]`); if(!el){el=document.createElement('div');el.className='tile'+(self?' self':'');el.dataset.tile=id;el.innerHTML=`<video autoplay playsinline ${self?'muted':''}></video><span></span>`;$('gallery').append(el);} el.querySelector('span').textContent=name+(self?' (you)':''); return el.querySelector('video'); }
 function removeTile(id){document.querySelector(`[data-tile="${id}"]`)?.remove();}
 function updateCameraBtn(){const b=$('cameraBtn');b.classList.toggle('on',Boolean(localCamera));b.innerHTML=localCamera?'📷<small>On air</small>':cameraHand?'📷<small>Asked</small>':'📷<small>Camera</small>';}
-function onCameraPermission(msg){cameraAllowed=msg.allowed;cameraMode=msg.mode;cameraHand=Boolean(msg.hand);if(!cameraAllowed&&localCamera)stopCamera();updateCameraBtn();}
+function onCameraPermission(msg){const wasHand=cameraHand;cameraAllowed=msg.allowed;cameraMode=msg.mode;cameraHand=Boolean(msg.hand);if(!cameraAllowed&&localCamera)stopCamera();updateCameraBtn();if(cameraAllowed&&wasHand&&!localCamera){setHud('Host approved your camera');toggleCamera();}}
 async function toggleCamera(){
  if(localCamera)return stopCamera();
  if(!cameraAllowed){ if(cameraMode==='hand'){cameraHand=!cameraHand;ws?.send(JSON.stringify({type:'camera_hand',up:cameraHand}));updateCameraBtn();setHud(cameraHand?'Camera request sent to host':'Camera request cancelled');} else alert('The host has not allowed viewer cameras yet.'); return; }
