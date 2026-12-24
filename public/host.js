@@ -172,13 +172,13 @@ async function toggleCamera() {
   try {
     if (!cameraStream) {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, ...($('cameraSelect').value?{deviceId:{exact:$('cameraSelect').value}}:{}) },
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, ...($('cameraSelect').value?{deviceId:{ideal:$('cameraSelect').value}}:{}) },
         audio: micStream ? false : { echoCancellation: true, noiseSuppression: true },
       });
       cameraStream.getVideoTracks()[0].addEventListener('ended', () => { if (sourceMode === 'camera') stopShare(); });
     }
   } catch (err) {
-    try{ cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false}); }catch(e2){ alert('Camera was blocked or not found: '+e2.message); return; }
+    alert('Selected camera failed: '+err.name+' '+err.message); return;
     return;
   }
   if (!stream) {
