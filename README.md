@@ -196,3 +196,18 @@ AI Agent Eyes includes an MCP server so agents can join a live session and see i
 ```
 
 Tools: `eyes_join` with viewer URL and PIN, `eyes_screenshot` for the latest frame, `eyes_ask` to message the host, `eyes_status`, and `eyes_leave`.
+
+## Claude and other agents (remote MCP)
+
+Claude cannot open the viewer link by itself. Give it the MCP endpoint instead:
+in Claude, add a custom connector / MCP server with URL
+`https://YOUR-PUBLIC-LINK.trycloudflare.com/mcp?pin=YOUR_PIN`
+Tools: `eyes_screenshot` (see host screen/camera), `eyes_say` (chat), `eyes_status`.
+For Claude Desktop/Code locally, use the stdio server in `mcp/server.js`.
+
+## Live updates
+
+The viewer/host pages are served by the app, so a new app version updates the
+site for everyone. Publish each Windows build as a GitHub Release; users
+download the new .exe. A website-only deploy cannot stream a local screen,
+the host app must run on the host computer.
